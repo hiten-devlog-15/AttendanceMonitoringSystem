@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import '../widgets/scanner_overlay.dart';
-import 'result_screen.dart';
 
-/// Screen hosting the live camera feed and QR code detection logic.
+/// Screen hosting the live camera feed and QR code detection logic (Phase 2).
 class ScannerScreen extends StatefulWidget {
-  const ScannerScreen({Key? key}) : super(key: key);
+  final String studentId;
+
+  const ScannerScreen({
+    Key? key,
+    required this.studentId,
+  }) : super(key: key);
 
   @override
   State<ScannerScreen> createState() => _ScannerScreenState();
@@ -18,7 +22,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
   @override
   void initState() {
     super.initState();
-    // Initialize the controller to capture QR formats only
+    // Initialize the controller to capture QR formats and handle speed
     _cameraController = MobileScannerController(
       detectionSpeed: DetectionSpeed.noDuplicates,
       formats: const [BarcodeFormat.qrCode],
@@ -48,15 +52,9 @@ class _ScannerScreenState extends State<ScannerScreen> {
     // Stop camera streaming immediately to avoid processing multiple frames
     await _cameraController.stop();
 
-    if (!mounted) return;
-
-    // Navigate to the ResultScreen, replacing this scanner screen in navigation stack
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(
-        builder: (context) => ResultScreen(scannedText: rawData),
-      ),
-    );
+    // Print to the debug console as per Phase 2 requirements
+    debugPrint('Student ID: ${widget.studentId}');
+    debugPrint('\nQR Raw Data:\n$rawData');
   }
 
   @override
@@ -65,6 +63,15 @@ class _ScannerScreenState extends State<ScannerScreen> {
       backgroundColor: Colors.black,
       extendBodyBehindAppBar: true,
       appBar: AppBar(
+        title: const Text(
+          'Scan Attendance QR',
+          style: TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w600,
+            fontSize: 20,
+          ),
+        ),
+        centerTitle: true,
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: Container(
@@ -74,14 +81,14 @@ class _ScannerScreenState extends State<ScannerScreen> {
             shape: BoxShape.circle,
           ),
           child: IconButton(
-            icon: const Icon(Icons.arrow_back, color: Colors.white),
+            icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
             onPressed: () => Navigator.of(context).pop(),
           ),
         ),
         actions: [
-          // Torch Toggle Button
+          // Torch (Flash) Toggle Button
           Container(
-            margin: const EdgeInsets.symmetric(vertical: 8),
+            margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
               color: Colors.black.withOpacity(0.5),
               shape: BoxShape.circle,
@@ -100,33 +107,22 @@ class _ScannerScreenState extends State<ScannerScreen> {
               },
             ),
           ),
-          const SizedBox(width: 8),
-          
-          // Camera Facing Switcher (Front/Back)
-          Container(
-            margin: const EdgeInsets.symmetric(vertical: 8),
-            decoration: BoxDecoration(
-              color: Colors.black.withOpacity(0.5),
-              shape: BoxShape.circle,
-            ),
-            child: IconButton(
-              icon: const Icon(Icons.flip_camera_ios_rounded, color: Colors.white),
-              onPressed: () => _cameraController.switchCamera(),
-            ),
-          ),
-          const SizedBox(width: 16),
         ],
       ),
       body: Stack(
         children: [
-          // Live camera stream
-          MobileScanner(
-            controller: _cameraController,
-            onDetect: _onDetect,
+          // Full-screen MobileScanner widget
+          Positioned.fill(
+            child: MobileScanner(
+              controller: _cameraController,
+              onDetect: _onDetect,
+            ),
           ),
           
-          // Transparent scan window and animated guidelines
-          const ScannerOverlay(),
+          // Transparent scan window overlay with beautiful aesthetic markers
+          const Positioned.fill(
+            child: ScannerOverlay(),
+          ),
         ],
       ),
     );
