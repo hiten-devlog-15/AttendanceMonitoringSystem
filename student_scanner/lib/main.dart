@@ -19,7 +19,7 @@ void main() {
 
 /// The root of the Student QR Scanner application. Sets global branding and custom dark themes.
 class StudentScannerApp extends StatelessWidget {
-  const StudentScannerApp({Key? key}) : super(key: key);
+  const StudentScannerApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +33,6 @@ class StudentScannerApp extends StatelessWidget {
         colorScheme: const ColorScheme.dark(
           primary: Color(0xFF6366F1), // Indigo
           secondary: Color(0xFF4F46E5), // Royal Blue
-          background: Color(0xFF0F172A),
           surface: Color(0xFF1E1B4B),
         ),
         fontFamily: 'Roboto', // Fallback standard high-quality system font

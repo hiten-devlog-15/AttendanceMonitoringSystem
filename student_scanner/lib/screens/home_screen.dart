@@ -4,7 +4,7 @@ import 'scanner_screen.dart';
 /// The entry screen of the Student QR Scanner application (Phase 1 & 2).
 /// Prompts the user to enter their Student ID, validates it, and routes to ScannerScreen.
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({Key? key}) : super(key: key);
+  const HomeScreen({super.key});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -128,10 +128,10 @@ class _HomeScreenState extends State<HomeScreen> {
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: const Color(0xFF6366F1).withOpacity(0.15),
+            color: const Color(0xFF6366F1).withValues(alpha: 0.15),
             shape: BoxShape.circle,
             border: Border.all(
-              color: const Color(0xFF6366F1).withOpacity(0.3),
+              color: const Color(0xFF6366F1).withValues(alpha: 0.3),
               width: 1.5,
             ),
           ),
@@ -158,7 +158,7 @@ class _HomeScreenState extends State<HomeScreen> {
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: 16,
-            color: Colors.white.withOpacity(0.6),
+            color: Colors.white.withValues(alpha: 0.6),
             fontWeight: FontWeight.w400,
           ),
         ),
@@ -171,10 +171,10 @@ class _HomeScreenState extends State<HomeScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 24),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.04),
+        color: Colors.white.withValues(alpha: 0.04),
         borderRadius: BorderRadius.circular(28),
         border: Border.all(
-          color: Colors.white.withOpacity(0.08),
+          color: Colors.white.withValues(alpha: 0.08),
           width: 1.5,
         ),
       ),
@@ -204,19 +204,19 @@ class _HomeScreenState extends State<HomeScreen> {
       decoration: InputDecoration(
         hintText: 'Enter Student ID',
         hintStyle: TextStyle(
-          color: Colors.white.withOpacity(0.4),
+          color: Colors.white.withValues(alpha: 0.4),
         ),
         prefixIcon: const Icon(
           Icons.badge_outlined,
           color: Color(0xFF818CF8),
         ),
         filled: true,
-        fillColor: const Color(0xFF0F172A).withOpacity(0.6),
+        fillColor: const Color(0xFF0F172A).withValues(alpha: 0.6),
         contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide(
-            color: Colors.white.withOpacity(0.1),
+            color: Colors.white.withValues(alpha: 0.1),
             width: 1.5,
           ),
         ),
@@ -245,7 +245,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF6366F1).withOpacity(0.3),
+            color: const Color(0xFF6366F1).withValues(alpha: 0.3),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -282,7 +282,7 @@ class _HomeScreenState extends State<HomeScreen> {
           'Powered by student attendance system',
           style: TextStyle(
             fontSize: 12,
-            color: Colors.white.withOpacity(0.3),
+            color: Colors.white.withValues(alpha: 0.3),
           ),
         ),
       ],

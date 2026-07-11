@@ -8,9 +8,9 @@ class ScannerOverlay extends StatelessWidget {
   final Size scanWindowSize;
 
   const ScannerOverlay({
-    Key? key,
+    super.key,
     this.scanWindowSize = const Size(260, 260),
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -19,7 +19,7 @@ class ScannerOverlay extends StatelessWidget {
         // 1. Dark overlay with a transparent viewport cutout
         ColorFiltered(
           colorFilter: ColorFilter.mode(
-            Colors.black.withOpacity(0.65),
+            Colors.black.withValues(alpha: 0.65),
             BlendMode.srcOut,
           ),
           child: Stack(
@@ -78,10 +78,10 @@ class ScannerOverlay extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                 decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(0.6),
+                  color: Colors.black.withValues(alpha: 0.6),
                   borderRadius: BorderRadius.circular(30),
                   border: Border.all(
-                    color: Colors.white.withOpacity(0.1),
+                    color: Colors.white.withValues(alpha: 0.1),
                     width: 1,
                   ),
                 ),
@@ -93,7 +93,7 @@ class ScannerOverlay extends StatelessWidget {
                     Text(
                       'Position the QR code inside the box',
                       style: TextStyle(
-                        color: Colors.white.withOpacity(0.9),
+                        color: Colors.white.withValues(alpha: 0.9),
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
                         letterSpacing: 0.3,
@@ -180,7 +180,7 @@ class CornerBorderPainter extends CustomPainter {
 
     // Draw neon blur shadow behind actual border
     final shadowPaint = Paint()
-      ..color = borderColor.withOpacity(0.4)
+      ..color = borderColor.withValues(alpha: 0.4)
       ..style = PaintingStyle.stroke
       ..strokeWidth = borderWidth + 3.0
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5.0);
@@ -199,10 +199,10 @@ class ScannerLineAnimation extends StatefulWidget {
   final double height;
 
   const ScannerLineAnimation({
-    Key? key,
+    super.key,
     required this.width,
     required this.height,
-  }) : super(key: key);
+  });
 
   @override
   State<ScannerLineAnimation> createState() => _ScannerLineAnimationState();
@@ -254,17 +254,17 @@ class _ScannerLineAnimationState extends State<ScannerLineAnimation>
                     borderRadius: BorderRadius.circular(2),
                     gradient: LinearGradient(
                       colors: [
-                        const Color(0xFF6366F1).withOpacity(0.0),
+                        const Color(0xFF6366F1).withValues(alpha: 0.0),
                         const Color(0xFF6366F1),
                         const Color(0xFF818CF8),
                         const Color(0xFF6366F1),
-                        const Color(0xFF6366F1).withOpacity(0.0),
+                        const Color(0xFF6366F1).withValues(alpha: 0.0),
                       ],
                       stops: const [0.0, 0.15, 0.5, 0.85, 1.0],
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF6366F1).withOpacity(0.7),
+                        color: const Color(0xFF6366F1).withValues(alpha: 0.7),
                         blurRadius: 8,
                         spreadRadius: 1.5,
                       ),
