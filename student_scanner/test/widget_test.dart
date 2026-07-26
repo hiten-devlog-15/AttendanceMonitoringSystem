@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:student_scanner/main.dart';
-import 'package:student_scanner/screens/scanner_screen.dart';
 import 'package:student_scanner/services/attendance_service.dart';
 
 void main() {
@@ -20,6 +19,8 @@ void main() {
       final result = await AttendanceService.scan(
         rawQr: 'NOT_A_JSON_STRING',
         studentId: 'STU001',
+        latitude: 19.0453,
+        longitude: 72.8898,
       );
       expect(result.success, isFalse);
       expect(result.message, contains('valid JSON'));
@@ -29,6 +30,8 @@ void main() {
       final result = await AttendanceService.scan(
         rawQr: jsonEncode({'sessionId': 'abc123'}), // token intentionally missing
         studentId: 'STU001',
+        latitude: 19.0453,
+        longitude: 72.8898,
       );
       expect(result.success, isFalse);
       expect(result.message, contains('"token"'));
@@ -38,6 +41,8 @@ void main() {
       final result = await AttendanceService.scan(
         rawQr: jsonEncode({'token': '', 'sessionId': 'abc123'}),
         studentId: 'STU001',
+        latitude: 19.0453,
+        longitude: 72.8898,
       );
       expect(result.success, isFalse);
     });
@@ -47,6 +52,8 @@ void main() {
       final result = await AttendanceService.scan(
         rawQr: jsonEncode({'token': 'valid.jwt.token', 'sessionId': 'abc'}),
         studentId: 'STU001',
+        latitude: 19.0453,
+        longitude: 72.8898,
       );
       expect(result.success, isFalse);
       expect(result.message, isNotEmpty);

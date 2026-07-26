@@ -16,9 +16,17 @@ class ScannerScreen extends StatefulWidget {
   /// The Student ID entered by the user on [HomeScreen]; forwarded to the API.
   final String studentId;
 
+  /// The device latitude obtained during location check.
+  final double latitude;
+
+  /// The device longitude obtained during location check.
+  final double longitude;
+
   const ScannerScreen({
     super.key,
     required this.studentId,
+    required this.latitude,
+    required this.longitude,
   });
 
   @override
@@ -64,6 +72,8 @@ class _ScannerScreenState extends State<ScannerScreen> {
 
     // Print raw QR data to the debug console (kept for development visibility).
     debugPrint('Student ID: ${widget.studentId}');
+    debugPrint('Latitude: ${widget.latitude}');
+    debugPrint('Longitude: ${widget.longitude}');
     debugPrint('\nQR Raw Data:\n$rawQr');
 
     // Stop streaming immediately — no more frames processed after this point.
@@ -77,6 +87,8 @@ class _ScannerScreenState extends State<ScannerScreen> {
     final result = await AttendanceService.scan(
       rawQr: rawQr,
       studentId: widget.studentId,
+      latitude: widget.latitude,
+      longitude: widget.longitude,
     );
 
     if (!mounted) return;
@@ -89,6 +101,8 @@ class _ScannerScreenState extends State<ScannerScreen> {
         builder: (_) => ResultScreen(
           result: result,
           studentId: widget.studentId,
+          latitude: widget.latitude,
+          longitude: widget.longitude,
         ),
       ),
     );

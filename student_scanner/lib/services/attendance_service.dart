@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import '../config/api_config.dart';
 
@@ -59,7 +60,7 @@ class AttendanceResult {
 ///
 /// Responsibilities:
 /// 1. Parse the raw QR string (a JSON payload) to extract the JWT `token`.
-/// 2. POST `{ token, studentId }` to [ApiConfig.scanEndpoint].
+/// 2. POST `{ token, studentId, latitude, longitude }` to [ApiConfig.scanEndpoint].
 /// 3. Map every known HTTP status code to a typed [AttendanceResult].
 /// 4. Catch network and parsing errors and surface them as failure results
 ///    rather than letting exceptions propagate to the UI layer.
@@ -91,16 +92,21 @@ class AttendanceService {
     return token;
   }
 
-  /// Submits a scanned QR code and the student's ID to the backend.
+  /// Submits a scanned QR code, the student's ID, and the student's current
+  /// GPS coordinates to the backend.
   ///
   /// [rawQr]     — the raw string value read from the QR image.
   /// [studentId] — the ID the student entered on [HomeScreen].
+  /// [latitude]  — device latitude obtained by [LocationService].
+  /// [longitude] — device longitude obtained by [LocationService].
   ///
   /// Returns an [AttendanceResult] for every outcome (including errors);
   /// this method never throws.
   static Future<AttendanceResult> scan({
     required String rawQr,
     required String studentId,
+    required double latitude,
+    required double longitude,
   }) async {
     // ── 1. Parse the QR payload ────────────────────────────────────────────
     final String token;
@@ -113,7 +119,17 @@ class AttendanceService {
     // ── 2. Build and send the HTTP request ────────────────────────────────
     final Uri uri = Uri.parse(ApiConfig.scanEndpoint);
     final Map<String, String> headers = {'Content-Type': 'application/json'};
-    final String body = jsonEncode({'token': token, 'studentId': studentId});
+    final Map<String, dynamic> requestPayload = {
+      'token': token,
+      'studentId': studentId,
+      'latitude': latitude,
+      'longitude': longitude,
+    };
+    final String body = jsonEncode(requestPayload);
+
+    // Phase 4.2: print the exact JSON being sent to the backend.
+    debugPrint('[AttendanceService] POST ${ApiConfig.scanEndpoint}');
+    debugPrint('[AttendanceService] Request body: $body');
 
     final http.Response response;
     try {

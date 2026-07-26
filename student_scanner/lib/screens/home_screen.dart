@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:permission_handler/permission_handler.dart';
+import '../services/location_service.dart';
 import 'scanner_screen.dart';
 
 /// The entry screen of the Student QR Scanner application (Phase 1 & 2).
@@ -14,6 +16,10 @@ class _HomeScreenState extends State<HomeScreen> {
   final TextEditingController _idController = TextEditingController();
   final FocusNode _focusNode = FocusNode();
 
+  /// `true` while location permission is being requested and GPS fix obtained.
+  /// Disables the Continue button and shows a spinner to prevent double-taps.
+  bool _isLoading = false;
+
   @override
   void dispose() {
     _idController.dispose();
@@ -21,8 +27,16 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
-  /// Handles Student ID validation and navigates to the QR scanner screen if valid.
-  void _handleContinue() {
+  /// Handles Student ID validation, requests location permission, obtains the
+  /// device's current coordinates, and navigates to [ScannerScreen].
+  ///
+  /// Flow (Phase 4.1):
+  /// 1. Validate that [_idController] is non-empty.
+  /// 2. Show a loading spinner on the button.
+  /// 3. Call [LocationService.getCurrentLocation].
+  /// 4. On success: debugPrint the coordinates, then open [ScannerScreen].
+  /// 5. On failure: show a professional [AlertDialog] and stay on this screen.
+  Future<void> _handleContinue() async {
     final studentId = _idController.text.trim();
     if (studentId.isEmpty) {
       // Show custom styled modern Material 3 SnackBar
@@ -53,18 +67,118 @@ class _HomeScreenState extends State<HomeScreen> {
       );
       // Re-focus the text field for better UX
       _focusNode.requestFocus();
-    } else {
-      // Print the entered value to the debug console as required in Phase 1
-      debugPrint('Student ID: $studentId');
-      
-      // Navigate to ScannerScreen in Phase 2
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => ScannerScreen(studentId: studentId),
+      return;
+    }
+
+    // Print the entered value to the debug console as required in Phase 1.
+    debugPrint('Student ID: $studentId');
+
+    // Show spinner on the Continue button while we fetch location.
+    setState(() => _isLoading = true);
+
+    final LocationResult locationResult =
+        await LocationService.getCurrentLocation();
+
+    if (!mounted) return;
+    setState(() => _isLoading = false);
+
+    if (!locationResult.success) {
+      // Determine the right action button depending on failure reason.
+      final bool openSettings =
+          locationResult.failure == LocationFailureReason.permissionDeniedForever;
+
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (ctx) => AlertDialog(
+          backgroundColor: const Color(0xFF1E1B4B),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: BorderSide(
+              color: const Color(0xFF6366F1).withValues(alpha: 0.3),
+              width: 1.5,
+            ),
+          ),
+          title: Row(
+            children: [
+              Icon(
+                locationResult.failure == LocationFailureReason.serviceDisabled
+                    ? Icons.location_off_rounded
+                    : Icons.location_disabled_rounded,
+                color: const Color(0xFFFBBF24),
+                size: 26,
+              ),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Text(
+                  'Location Required',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          content: Text(
+            locationResult.message,
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.8),
+              fontSize: 14,
+              height: 1.5,
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: Text(
+                'Dismiss',
+                style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.6),
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+            if (openSettings)
+              ElevatedButton(
+                onPressed: () {
+                  Navigator.of(ctx).pop();
+                  openAppSettings(); // Opens device app-settings page.
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF6366F1),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+                child: const Text(
+                  'Open Settings',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+          ],
         ),
       );
+      return; // Do NOT open the scanner.
     }
+
+    // Location obtained successfully — open the QR scanner exactly as before.
+    final position = locationResult.position!;
+    if (!mounted) return;
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ScannerScreen(
+          studentId: studentId,
+          latitude: position.latitude,
+          longitude: position.longitude,
+        ),
+      ),
+    );
   }
 
   @override
@@ -232,6 +346,9 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   /// The continue button widget styled with a gradient background.
+  ///
+  /// Shows a [CircularProgressIndicator] while [_isLoading] is true to give
+  /// clear feedback during the location permission / GPS fetch phase.
   Widget _buildContinueButton() {
     return Container(
       height: 56,
@@ -252,23 +369,34 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
       child: ElevatedButton(
-        onPressed: _handleContinue,
+        // Disable the button while location is being fetched.
+        onPressed: _isLoading ? null : _handleContinue,
         style: ElevatedButton.styleFrom(
           backgroundColor: Colors.transparent,
           shadowColor: Colors.transparent,
+          disabledBackgroundColor: Colors.transparent,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
         ),
-        child: const Text(
-          'Continue',
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.5,
-          ),
-        ),
+        child: _isLoading
+            ? const SizedBox(
+                width: 22,
+                height: 22,
+                child: CircularProgressIndicator(
+                  color: Colors.white,
+                  strokeWidth: 2.5,
+                ),
+              )
+            : const Text(
+                'Continue',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.5,
+                ),
+              ),
       ),
     );
   }

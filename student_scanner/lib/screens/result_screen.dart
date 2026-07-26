@@ -14,10 +14,18 @@ class ResultScreen extends StatelessWidget {
   /// Passed through so "Scan Again" can restart a new scan for the same student.
   final String studentId;
 
+  /// The device latitude obtained during location check.
+  final double latitude;
+
+  /// The device longitude obtained during location check.
+  final double longitude;
+
   const ResultScreen({
     super.key,
     required this.result,
     required this.studentId,
+    required this.latitude,
+    required this.longitude,
   });
 
   // ─── Colour tokens ─────────────────────────────────────────────────────────
@@ -222,7 +230,11 @@ class ResultScreen extends StatelessWidget {
             Navigator.pushReplacement(
               context,
               MaterialPageRoute(
-                builder: (_) => ScannerScreen(studentId: studentId),
+                builder: (_) => ScannerScreen(
+                  studentId: studentId,
+                  latitude: latitude,
+                  longitude: longitude,
+                ),
               ),
             );
           },
