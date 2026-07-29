@@ -1,7 +1,7 @@
 # QR Attendance Service (Node.js)
 
 Backend-only service for the QR Generation module: generates time-limited
-dynamic QR codes and logs attendance when scanned. No UI included.
+dynamic QR codes and logs attendance when scanned. 
 
 ## How the "time limit" works
 

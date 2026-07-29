@@ -11,8 +11,8 @@ const { registerSession } = require('./attendanceStore');
  */
 async function generateAttendanceQR({ classId, facultyId, expirySeconds = QR_EXPIRY_SECONDS }) {
   const sessionId = uuidv4();
-  const token = createSessionToken(sessionId, expirySeconds);
-  const expiresAt = Date.now() + expirySeconds * 1000;
+  const token = createSessionToken(sessionId, Number(expirySeconds));
+  const expiresAt = Date.now() + Number(expirySeconds) * 1000;
 
   registerSession(sessionId, {
     classId,
